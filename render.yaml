@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: tubegrab
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: MAX_DURATION
+        value: "10800"
+      - key: WORKERS
+        value: "2"

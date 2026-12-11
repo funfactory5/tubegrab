@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TubeGrab · YouTube naar MP3 &amp; MP4</title>
+  <meta name="description" content="Zet YouTube-video's om naar MP3 (64–320 kbps), M4A, OPUS, WAV, FLAC of MP4 van 144p tot 8K.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><span class="logo">▶</span><span>Tube<b>Grab</b></span></a>
+    <button id="serverBtn" class="server" type="button" title="Server-instellingen">
+      <span id="dot" class="dot"></span><span id="serverLabel">Server…</span> ⚙️
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>YouTube naar <span class="mp3">MP3</span> &amp; <span class="mp4">MP4</span></h1>
+      <p class="sub">Alle kwaliteiten: audio van 64 tot 320 kbps of lossless, video van 144p tot 8K.</p>
+      <form id="form" class="search" autocomplete="off">
+        <input id="url" type="url" inputmode="url" placeholder="Plak hier een YouTube-link…" required aria-label="YouTube-link">
+        <button id="pasteBtn" class="ghost" type="button" title="Plakken">📋</button>
+        <button id="goBtn" type="submit">Zoeken 🔍</button>
+      </form>
+      <p id="msg" class="msg" role="status"></p>
+    </section>
+
+    <section id="result" class="result" hidden>
+      <div class="meta">
+        <img id="thumb" alt="">
+        <div>
+          <h2 id="title"></h2>
+          <p id="channel" class="muted"></p>
+          <p id="duration" class="pill"></p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="audio" role="tab">🎵 MP3 / Audio</button>
+        <button class="tab" data-tab="video" role="tab">🎬 MP4 / Video</button>
+      </div>
+
+      <div id="tab-audio" class="panel">
+        <h3>MP3</h3>
+        <ul id="mp3List" class="list"></ul>
+        <h3>Andere audioformaten</h3>
+        <ul id="audioList" class="list"></ul>
+      </div>
+
+      <div id="tab-video" class="panel" hidden>
+        <label class="check"><input id="compat" type="checkbox">
+          Maximale compatibiliteit (H.264 + AAC, speelt overal af; meestal tot 1080p)</label>
+        <ul id="videoList" class="list"></ul>
+      </div>
+    </section>
+
+    <section class="how">
+      <div><span>1</span><p><b>Plak</b> een YouTube-link</p></div>
+      <div><span>2</span><p><b>Kies</b> MP3 of MP4 en de kwaliteit</p></div>
+      <div><span>3</span><p><b>Download</b> je bestand</p></div>
+    </section>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog">
+      <h3>⚙️ Server</h3>
+      <p class="muted">De website heeft een TubeGrab-server nodig die het omzetten doet.
+        Start hem thuis met <code>start.bat</code> / <code>start.sh</code> (dan is het
+        <code>http://localhost:8000</code>) of vul het adres van je online server in.</p>
+      <input id="apiInput" type="url" placeholder="http://localhost:8000">
+      <div class="row">
+        <button value="reset" class="ghost" id="resetApi" type="button">Standaard</button>
+        <button value="save" id="saveApi">Opslaan</button>
+      </div>
+      <p class="muted small"><a href="https://github.com/funfactory5/tubegrab#-server-starten" target="_blank" rel="noopener">Hoe start ik de server? ↗</a></p>
+    </form>
+  </dialog>
+
+  <footer>
+    <p>Download alleen video's waarvan je de rechten hebt of die vrij te gebruiken zijn. ⚖️</p>
+    <p class="muted small">Gemaakt met yt-dlp &amp; ffmpeg · <a href="https://github.com/funfactory5/tubegrab" target="_blank" rel="noopener">Broncode</a></p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
