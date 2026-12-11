@@ -24,20 +24,45 @@
     return data;
   }
 
-  async function checkServer() {
+  const isLocal = (u) => /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(u);
+  let ready = null; // promise that resolves true/false once the server answered
+
+  function checkServer() {
     const dot = $("#dot"), label = $("#serverLabel");
     dot.className = "dot";
     label.textContent = "Verbinden…";
-    try {
-      const h = await api("/api/health");
-      dot.classList.add("ok");
-      label.textContent = h.ffmpeg ? "Server online" : "Server (geen ffmpeg!)";
-      return true;
-    } catch {
-      dot.classList.add("bad");
+    ready = (async () => {
+      // A free hosted server sleeps when unused and needs up to ~1 minute to wake up.
+      const deadline = Date.now() + (isLocal(API) ? 3000 : 90000);
+      for (let n = 0; ; n++) {
+        try {
+          const res = await fetch(API + "/api/health", { signal: AbortSignal.timeout(isLocal(API) ? 3000 : 60000) });
+          if (!res.ok) throw new Error();
+          const h = await res.json();
+          dot.className = "dot ok";
+          label.textContent = h.ffmpeg ? "Server online" : "Server (geen ffmpeg!)";
+          $("#setup").hidden = true;
+          if ($("#msg").textContent.includes("wakker")) setMsg("");
+          return true;
+        } catch {
+          if (Date.now() > deadline) break;
+          dot.className = "dot wait";
+          label.textContent = "Server wordt wakker…";
+          if (n === 0) setMsg("😴 De server wordt wakker, dit kan tot een minuut duren…");
+          await new Promise((r) => setTimeout(r, 3000));
+        }
+      }
+      dot.className = "dot bad";
       label.textContent = "Server offline";
+      if (isLocal(API)) {
+        $("#setup").hidden = false;
+        setMsg("");
+      } else {
+        setMsg("❌ De server (" + API + ") reageert niet. Klik rechtsboven op ⚙️.", true);
+      }
       return false;
-    }
+    })();
+    return ready;
   }
 
   // ---------------------------------------------------------- helpers
@@ -70,8 +95,11 @@
     if (!url) return;
     $("#goBtn").disabled = true;
     $("#result").hidden = true;
-    setMsg("⏳ Video-info ophalen…");
     try {
+      if (!(await ready)) {
+        if (!(await checkServer())) return;
+      }
+      setMsg("⏳ Video-info ophalen…");
       current = await api("/api/info?url=" + encodeURIComponent(url));
       render(current);
       setMsg("");
@@ -214,6 +242,18 @@
     API = v;
     if (v === defaultApi()) localStorage.removeItem(LS_KEY); else localStorage.setItem(LS_KEY, v);
     checkServer();
+  });
+
+  $("#setupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let v = $("#setupInput").value.trim().replace(/\/+$/, "");
+    if (!/^https?:\/\//.test(v)) v = "https://" + v;
+    API = v;
+    localStorage.setItem(LS_KEY, v);
+    if (await checkServer()) {
+      setMsg("✅ Verbonden! Plak een YouTube-link en druk op Zoeken.");
+      if ($("#url").value) search($("#url").value);
+    }
   });
 
   // ---------------------------------------------------------- start

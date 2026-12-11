@@ -141,3 +141,20 @@ footer p { margin: 4px 0; }
   #goBtn { padding: 11px 14px; }
   #serverLabel { display: none; }
 }
+
+.setup {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: clamp(16px, 3vw, 26px); margin-bottom: 30px; animation: up .35s ease;
+}
+.setup h2 { margin: 0 0 8px; }
+.setup ol { color: var(--muted); padding-left: 22px; }
+.setup ol b { color: var(--text); }
+.setup li { margin: 6px 0; }
+.deploy {
+  display: inline-block; margin: 6px 0 16px; padding: 11px 20px; border-radius: 12px; font-weight: 700;
+  background: #6d4aff; color: #fff; text-decoration: none;
+}
+.deploy:hover { filter: brightness(1.12); }
+.small-search { box-shadow: none; }
+.dot.wait { background: #f5b83d; box-shadow: 0 0 10px #f5b83d; animation: blink 1s infinite alternate; }
+@keyframes blink { to { opacity: .35; } }

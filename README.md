@@ -24,29 +24,31 @@ GitHub Pages kan alleen een statische website hosten. Het echte omzetten
 
 ## 🚀 Server starten
 
-### Optie 1: op je eigen computer (aanrader ✅)
+### Optie 1: online, niemand hoeft iets te installeren (aanrader ✅)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/funfactory5/tubegrab)
+
+1. Klik op de knop hierboven en log in bij Render (gratis, kan met je GitHub-account).
+2. Klik op **Deploy Blueprint** en wacht ±5 minuten tot er **Live** staat.
+3. Kopieer het adres (bijv. `https://tubegrab-xxxx.onrender.com`).
+4. Zet het in [`docs/config.js`](docs/config.js): `window.TUBEGRAB_API = "https://tubegrab-xxxx.onrender.com";`
+   Vanaf dan werkt de website voor **iedereen** direct: link plakken, op Download drukken, klaar. 🎉
+
+💤 Een gratis Render-server valt in slaap na 15 minuten zonder gebruik. De eerste keer daarna duurt
+het ±1 minuut voordat hij wakker is; de website wacht daar automatisch op.
+
+> ⚠️ YouTube blokkeert soms servers in datacenters ("Sign in to confirm you're not a bot").
+> Krijg je die melding? Exporteer dan je YouTube-cookies als `cookies.txt` met een extensie
+> zoals "Get cookies.txt LOCALLY" (gebruik liefst een apart YouTube-account) en plak de inhoud bij Render
+> onder **Environment → Add Environment Variable** als `YTDLP_COOKIES`.
+> Zie ook de [yt-dlp FAQ](https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp).
+
+### Optie 2: op je eigen computer
 
 1. Installeer [Python 3](https://www.python.org/downloads/) (Windows: vink **"Add python.exe to PATH"** aan).
 2. Download deze repo (groene knop **Code → Download ZIP**) en pak hem uit.
 3. Dubbelklik op **`start.bat`** (Windows) of draai **`./start.sh`** (macOS / Linux).
-4. Je browser opent `http://localhost:8000` 🎉
-
-De eerste keer installeert hij alles zelf (yt-dlp, ffmpeg, Deno). Elke keer dat je hem
-start wordt yt-dlp automatisch bijgewerkt, zodat hij blijft werken als YouTube iets verandert.
-
-De GitHub Pages-website werkt ook: die zoekt standaard naar een server op `http://localhost:8000`.
-
-### Optie 2: online (Render, gratis)
-
-1. Ga naar [render.com](https://render.com) → **New → Blueprint** → kies deze repo.
-2. Render leest `render.yaml` en bouwt de `Dockerfile`.
-3. Kopieer het adres (bijv. `https://tubegrab.onrender.com`) en vul het op de website in via **⚙️ rechtsboven**,
-   of zet het in `docs/config.js` zodat het voor iedereen de standaard is.
-
-> ⚠️ YouTube blokkeert vaak servers in datacenters ("Sign in to confirm you're not a bot").
-> Lukt het online niet, gebruik dan optie 1, of geef de server cookies van een YouTube-account
-> mee (`cookies.txt`, zie [yt-dlp FAQ](https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp))
-> via de omgevingsvariabele `YTDLP_COOKIES_FILE`.
+4. Je browser opent `http://localhost:8000` 🎉 (de eerste keer installeert hij alles zelf).
 
 ### Optie 3: Docker
 
@@ -63,7 +65,8 @@ docker run -p 8000:8000 tubegrab
 | `WORKERS` | `2` | Aantal conversies tegelijk |
 | `FILE_TTL` | `1800` | Hoe lang klare bestanden bewaard blijven (s) |
 | `ALLOWED_ORIGINS` | `*` | Welke websites de server mogen gebruiken |
-| `YTDLP_COOKIES_FILE` | – | Pad naar `cookies.txt` |
+| `YTDLP_COOKIES` | – | Inhoud van een `cookies.txt` (tegen YouTube bot-check) |
+| `YTDLP_COOKIES_FILE` | – | Of: pad naar een `cookies.txt` |
 
 ## 📁 Bestanden
 

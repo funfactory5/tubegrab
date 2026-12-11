@@ -39,10 +39,24 @@ JS_RUNTIMES = {name: {} for name in ("deno", "node", "bun") if shutil.which(name
 MAX_DURATION = int(os.getenv("MAX_DURATION", str(3 * 3600)))  # seconds
 WORKERS = int(os.getenv("WORKERS", "2"))  # parallel conversions
 FILE_TTL = int(os.getenv("FILE_TTL", "1800"))  # keep finished files (s)
-COOKIES_FILE = os.getenv("YTDLP_COOKIES_FILE") or None  # optional cookies.txt
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 DATA_DIR = Path(os.getenv("DATA_DIR", tempfile.gettempdir())) / "tubegrab"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# Optional YouTube cookies (helps against "confirm you're not a bot" on hosted servers):
+#   YTDLP_COOKIES       = the contents of a Netscape cookies.txt
+#   YTDLP_COOKIES_FILE  = path to a cookies.txt (e.g. a Render secret file)
+# yt-dlp rewrites the file, so it always works on a private, writable copy.
+COOKIES_FILE: Optional[str] = None
+_cookie_src = os.getenv("YTDLP_COOKIES_FILE")
+_cookie_text = os.getenv("YTDLP_COOKIES")
+if _cookie_text or (_cookie_src and Path(_cookie_src).exists()):
+    _copy = DATA_DIR / "cookies.txt"
+    _txt = _cookie_text.replace("\\n", "\n").replace("\\t", "\t") if _cookie_text else Path(_cookie_src).read_text()
+    if not _txt.lstrip().startswith("# "):
+        _txt = "# Netscape HTTP Cookie File\n" + _txt
+    _copy.write_text(_txt)
+    COOKIES_FILE = str(_copy)
 WEB_DIR = Path(__file__).resolve().parent.parent / "docs"
 
 ALLOWED_HOSTS = {
@@ -74,7 +88,7 @@ def base_opts() -> dict:
     }
     if JS_RUNTIMES:
         opts["js_runtimes"] = JS_RUNTIMES
-    if COOKIES_FILE and Path(COOKIES_FILE).exists():
+    if COOKIES_FILE:
         opts["cookiefile"] = COOKIES_FILE
     return opts
 
@@ -84,7 +98,7 @@ def clean_error(e: Exception) -> str:
     low = msg.lower()
     if "sign in to confirm" in low or "not a bot" in low:
         return ("YouTube blokkeert deze server (bot-check). Draai de server thuis "
-                "of stel YTDLP_COOKIES_FILE in. Zie README.")
+                "of stel YTDLP_COOKIES in. Zie README.")
     if "private video" in low:
         return "Deze video is privé."
     if "video unavailable" in low:
@@ -116,7 +130,7 @@ async def private_network(request: Request, call_next):
 @app.get("/api/health")
 def health():
     return {"ok": True, "yt_dlp": yt_dlp.version.__version__,
-            "ffmpeg": bool(shutil.which("ffmpeg")), "js_runtimes": list(JS_RUNTIMES or []),
+            "ffmpeg": bool(shutil.which("ffmpeg")), "cookies": bool(COOKIES_FILE), "js_runtimes": list(JS_RUNTIMES or []),
             "max_duration": MAX_DURATION}
 
 

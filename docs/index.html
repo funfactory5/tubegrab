@@ -28,6 +28,22 @@
       <p id="msg" class="msg" role="status"></p>
     </section>
 
+    <section id="setup" class="setup" hidden>
+      <h2>🚀 Nog één keer instellen</h2>
+      <p class="muted">Deze website heeft een server nodig die het omzetten doet. Zet hem één keer
+        gratis online, dan kan daarna iedereen gewoon een link plakken en op Download drukken. Je hoeft niets te installeren.</p>
+      <ol>
+        <li>Klik op <b>Deploy</b> en maak een gratis Render-account aan (bijv. met je GitHub-account).</li>
+        <li>Klik op <b>Deploy Blueprint</b> en wacht ±5 minuten tot er <b>Live</b> staat.</li>
+        <li>Kopieer het adres (zoiets als <code>https://tubegrab-xxxx.onrender.com</code>) en plak het hieronder.</li>
+      </ol>
+      <a class="deploy" href="https://render.com/deploy?repo=https://github.com/funfactory5/tubegrab" target="_blank" rel="noopener">🟣 Deploy naar Render (gratis)</a>
+      <form id="setupForm" class="search small-search">
+        <input id="setupInput" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://tubegrab-xxxx.onrender.com" required aria-label="Serveradres">
+        <button type="submit">Opslaan ✅</button>
+      </form>
+    </section>
+
     <section id="result" class="result" hidden>
       <div class="meta">
         <img id="thumb" alt="">
